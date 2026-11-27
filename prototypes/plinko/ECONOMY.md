@@ -29,16 +29,16 @@ All three parts have to be tuned. With RTP fixed at 94% but the bet stuck at 100
 - **XP and levels:** XP = bet ÷ 10, so bigger bets level up faster. The level-up reward is 3% of the coins bet during that level (6% with the video).
 - **Live economy panel** in Settings: session bet, won, RTP and balls dropped, so the team can watch it while playing.
 
-## 3. Phase 2: make the bet grow (biggest lever, still to build)
+## 3. Phase 2: make the bet grow (done, in the prototype now)
 
 | # | Feature | How it burns coins |
 |---|---|---|
-| 2.1 | **Smart bet.** Entering a world sets the bet to about 1% of the balance, rounded to a bet step. A "Recommended" marker sits on the bet control. | Burn speed scales with the balance automatically. |
-| 2.2 | **Min/max bet per world.** Candy 10–1K, Neon 50–2.5K, … Ocean 5K–1M. Worlds unlock by level, so players move into higher-bet worlds. | Can't sit at 100 forever. |
-| 2.3 | **Bet ladder by level.** Max bet steps (2.5K → 10K → 50K → 250K → 1M) unlock at levels 5 / 10 / 15 / 20. | A reason to level up and bet higher. |
-| 2.4 | **Feature bet.** A world's feature only works at bet ≥ 5× the world minimum ("⚡ Raise bet to activate Golden Ball"). | Players raise the bet by choice. |
-| 2.5 | **Multi-drop buttons:** DROP ×5 / ×10, auto-drop defaulting to 25. | More balls per minute. |
-| 2.6 | **Bet-up nudge** after a big win or a 3-win streak: "Hot streak! Try 500?" | Turns wins back into higher bets. |
+| 2.1 | **Smart bet.** Entering a world sets the bet to the highest step at or below 1% of the balance (`SMART_PCT`), inside the world's range. The **★ 1%** chip resets it, and a ★ shows when the bet is at the recommended value. | Burn speed scales with the balance automatically. |
+| 2.2 | **Min/max bet per world** (`WORLD_BETS`): Candy 10–1K, Neon 20–2.5K, Pirate 50–5K, Volcano 100–10K, Ice 100–25K, Cosmic 250–50K, Jungle 250–100K, Egypt 500–250K, Haunted 1K–500K, Ocean 2.5K–1M. Shown on the lobby cards and in the world popup. A player below the minimum is offered free coins. | Can't sit at 100 forever. |
+| 2.3 | **Max bet by level** (`LEVEL_CAPS`): 2.5K, then 10K at level 5, 50K at 10, 250K at 15, 1M at 20. Tapping + at the cap shows "🔒 unlocks at level X", and the level-up popup announces a raised cap. | A reason to level up and bet higher. |
+| 2.4 | **Feature bet** (3rd value in `WORLD_BETS`, about 5× the world minimum). Below it, the special pegs, chest and wormholes are dimmed and inactive, and the bar shows "🔒 Feature at bet X"; tapping it raises the bet. The bucket odds use the world's feature factor only for balls that have the feature, so RTP stays at the target either way. | Players raise the bet by choice. |
+| 2.5 | **DROP ×5 / ×10** buttons under DROP, showing the total cost. | More balls per minute. |
+| 2.6 | **Bet-up nudge:** after a 5x+ win or 3 wins in a row, a "🔥 Hot streak! Try 500?" bubble shows for 5 s. It only appears if the balance is at least 50× the next bet, at most once every 25 s. | Turns wins back into higher bets. |
 
 At smart bet 1% and RTP 94%, each ball costs on average 0.06% of the balance. The balance halves after about 1,150 balls, which is about 7 minutes of auto-drop or 20–30 minutes of manual play. That lines up well with daily bonus and video timings. 1% of the balance is the setting to tune.
 
@@ -65,8 +65,7 @@ Coins in vs coins out per daily active user · average bet ÷ balance · balance
 
 ## Recommended order
 
-1. ✅ Phase 1 (done in the prototype).
-2. Phase 2.1 smart bet + 2.2 min/max bet per world + 2.5 multi-drop: small to build, and they fix "bet always 100".
-3. Phase 2.3 / 2.4 / 2.6 bet ladder, feature bet and nudges.
-4. Phase 3 sinks, starting with boosters and the jackpot.
-5. Phase 5 faucet scaling, together with phase 2.
+1. ✅ Phase 1: payout control.
+2. ✅ Phase 2: smart bet, world bet ranges, level caps, feature bet, multi-drop, bet-up nudge.
+3. Phase 3 sinks, starting with boosters and the jackpot.
+4. Faucet scaling (section 5): daily / spin / level rewards sized to the level's typical bet.
