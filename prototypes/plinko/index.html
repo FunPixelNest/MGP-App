@@ -229,6 +229,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .x-btn.hide{display:none}
 .cd-btns{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px}
 .cd-btns .btn{min-width:230px}
+.cd-btns .btn.hide{display:none}
+.btn.popin{animation:pop .45s cubic-bezier(.2,1.8,.4,1),btnPulse 1.1s ease-in-out .45s infinite}
 .x2tag{display:inline-block;margin-left:4px;padding:0 7px;border-radius:9px;font-size:.8em;background:linear-gradient(var(--green1),var(--green2));border:2px solid #fff;box-shadow:0 2px 0 var(--green-d)}
 .bumpbig{animation:pop .5s cubic-bezier(.2,1.8,.4,1)}
 .won-line{font-family:'Lilita One';font-size:26px;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35);margin-top:-6px}
@@ -301,6 +303,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .toggle.on::after{left:31px;background:#fff}
 .dbg{margin-top:12px;padding-top:10px;border-top:2px dashed rgba(255,255,255,.2)}
 .dbg .dt{font-family:'Lilita One';font-size:12px;opacity:.7;margin-bottom:8px;letter-spacing:1px}
+.eco{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.eco div{background:rgba(0,0,0,.28);border-radius:10px;padding:5px 8px;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700}
+.eco b{font-family:'Lilita One';font-weight:400;font-size:14px;color:#ffe14d}
+.rtpseg{margin-bottom:2px}
 .dbg-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .dbg-grid .btn{font-size:13px;padding:8px 6px;border-radius:12px}
 
@@ -469,7 +475,7 @@ const dayDiff = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------------- persistent state ---------------- */
-const DEF = { coins: 0, level: 1, xp: 0, welcomeDone: false, daily: { idx: 0, last: null }, spinLast: null, sound: true, music: true, vibe: true, turbo: false, betIdx: 3, rows: 9, risk: 'easy', unlocked: {} };
+const DEF = { coins: 0, level: 1, xp: 0, welcomeDone: false, daily: { idx: 0, last: null }, spinLast: null, rtp: .94, sound: true, music: true, vibe: true, turbo: false, betIdx: 3, rows: 9, risk: 'easy', unlocked: {} };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('plinkoParty') || '{}')); } catch (e) { S = { ...DEF }; }
 // Medium/Hard risk and 10/11/12 rows start locked; a rewarded video unlocks them for good
@@ -639,7 +645,7 @@ const THEMES = [
     peg: '#ffffff', pegEdge: '#ff7cc6', ball: ['#ffffff', '#ff3d9a'], short: 'Golden Ball • Sugar Streak',
     features: [
       { i: '🟡', t: 'Golden Ball', d: '10% of balls turn GOLD and pay double their multiplier.' },
-      { i: '🔥', t: 'Sugar Streak', d: 'Land 3 wins of 1x or more in a row to earn a bonus of 2x your bet.' }] },
+      { i: '🔥', t: 'Sugar Streak', d: 'Land 4 wins of 1x or more in a row to earn a bonus of 2x your bet.' }] },
   { id: 'neon', name: 'Neon City', icon: '🌃', tag: 'HOT', deco: ['⚡', '🎧', '💜'],
     card: 'linear-gradient(160deg,#3b2ad1,#0a0630)', bg: 'linear-gradient(180deg,#14104a 0%,#2a0a5e 50%,#06132f 100%)',
     peg: '#7cf7ff', pegEdge: '#1a8aa0', ball: ['#ffffff', '#ff3df2'], short: 'Glow Pegs • Light Trails',
@@ -674,20 +680,20 @@ const THEMES = [
     card: 'linear-gradient(160deg,#6fd65a,#155e2a)', bg: 'linear-gradient(180deg,#7fdc6a 0%,#2a8f3c 45%,#0b3a1c 100%)',
     peg: '#fff6c8', pegEdge: '#5a7a1a', ball: ['#ffffff', '#ffb000'], short: 'Split Vines',
     features: [
-      { i: '🌿', t: 'Split Vines', d: 'Hit a vine peg and your ball splits in two. The extra ball is FREE.' },
-      { i: '🐒', t: 'Monkey Business', d: 'Each ball can split only once, but extra balls can still split again!' }] },
+      { i: '🌿', t: 'Split Vines', d: 'Hit a vine peg and your ball splits: a FREE mini ball (half bet) drops too.' },
+      { i: '🐒', t: 'Monkey Business', d: 'Each ball can split only once, so watch both balls race down!' }] },
   { id: 'egypt', name: "Pharaoh's Tomb", icon: '🏺', tag: 'POPULAR', deco: ['🐫', '🔺', '☀️'],
     card: 'linear-gradient(160deg,#f2c14e,#9a5b13)', bg: 'linear-gradient(180deg,#ffd77a 0%,#d08a24 45%,#5a2a05 100%)',
     peg: '#fff1c4', pegEdge: '#8a5a10', ball: ['#ffffff', '#2a7bff'], short: 'Scarab Multipliers',
     features: [
-      { i: '🪲', t: 'Scarab Pegs', d: 'Golden scarabs multiply the ball\'s final win by x2 or x3. They stack up to x9!' },
+      { i: '🪲', t: 'Scarab Pegs', d: 'Golden scarabs multiply the ball\'s final win by x2 or x3. Max x3 per ball.' },
       { i: '🔺', t: 'Tomb Riches', d: 'The scarabs sit deep in the pyramid, so aim for long bouncy runs.' }] },
   { id: 'haunted', name: 'Haunted Manor', icon: '👻', tag: 'NEW', deco: ['🦇', '🕸️', '🎃'],
     card: 'linear-gradient(160deg,#7b5bb0,#1c1030)', bg: 'linear-gradient(180deg,#5a3e8a 0%,#2a1a4a 50%,#0c0716 100%)',
     peg: '#e8e0ff', pegEdge: '#5a4a8a', ball: ['#ffffff', '#7dff9a'], short: 'Ghost Pegs • Soul Collector',
     features: [
       { i: '👻', t: 'Ghost Pegs', d: 'Some pegs fade in and out. When they vanish, balls fall right through.' },
-      { i: '💀', t: 'Soul Collector', d: 'Each ghost peg hit collects a soul. Collect 10 souls to win 5x your bet.' }] },
+      { i: '💀', t: 'Soul Collector', d: 'Each ghost peg hit collects a soul. Collect 20 souls to win 3x your bet.' }] },
   { id: 'ocean', name: 'Deep Ocean', icon: '🐙', tag: '', deco: ['🐠', '🫧', '🐚'],
     card: 'linear-gradient(160deg,#28d0e0,#0b3d91)', bg: 'linear-gradient(180deg,#36d4e6 0%,#1162b0 45%,#061f4f 100%)',
     peg: '#c9f6ff', pegEdge: '#2a7ab0', ball: ['#ffffff', '#ff7a5a'], short: 'Bubble Lift • Pearl Hunt',
@@ -697,7 +703,8 @@ const THEMES = [
 ];
 
 /* ---------------- HUD ---------------- */
-const xpNeed = lv => 150 + (lv - 1) * 100;
+const xpNeed = lv => 300 + (lv - 1) * 200;            // XP = bet / 10, so level 1 = 3,000 coins bet
+const levelReward = lv => Math.max(100, Math.round(xpNeed(lv - 1) * 10 * .03 / 50) * 50); // 3% of the coins bet during the level
 let shownCoins = S.coins;
 function updateHUD() {
   $('#lvlNum').textContent = S.level;
@@ -827,7 +834,7 @@ function playAd() {
 function collectDoubleHTML(label = 'COLLECT') {
   return `<div class="cd-btns">
     <button class="btn big pulse" data-a="collect">${label}</button>
-    <button class="btn blue big" data-a="watch" disabled>▶ WATCH VIDEO <span class="x2tag">x2</span></button>
+    <button class="btn blue big hide" data-a="watch">▶ WATCH VIDEO <span class="x2tag">x2</span></button>
   </div>`;
 }
 function wireCollectDouble(m, amount, { onCollect, amountEl } = {}) {
@@ -835,14 +842,16 @@ function wireCollectDouble(m, amount, { onCollect, amountEl } = {}) {
     m.onClose = () => res();
     const cBtn = m.q('[data-a=collect]'), wBtn = m.q('[data-a=watch]');
     cBtn.onclick = () => {
-      sfx.click(); cBtn.disabled = true; cBtn.classList.remove('pulse'); cBtn.textContent = '✔ COLLECTED';
+      sfx.click(); cBtn.disabled = true;
       if (onCollect) onCollect();
       flyCoins(cBtn, amount);
-      wBtn.disabled = false; wBtn.classList.add('pulse');
+      // swap: COLLECT disappears, WATCH VIDEO x2 appears together with the close button
+      cBtn.classList.add('hide');
+      wBtn.classList.remove('hide'); wBtn.classList.add('popin');
       m.startCloseDelay(3);
     };
     wBtn.onclick = async () => {
-      sfx.click(); wBtn.disabled = true; wBtn.classList.remove('pulse'); m.hideClose();
+      sfx.click(); wBtn.disabled = true; wBtn.classList.remove('popin'); m.hideClose();
       await playAd();
       if (amountEl) { amountEl.innerHTML = `<i class="coin lg"></i>${fmt(amount * 2)}`; amountEl.classList.add('bumpbig'); }
       wBtn.textContent = '✔ DOUBLED!';
@@ -987,7 +996,7 @@ function openSpin() {
 /* ---------------- level up ---------------- */
 function levelUpFlow(lv) {
   sfx.bonus(); confetti(60);
-  return rewardFlow({ title: 'LEVEL UP!', icon: '⭐', sub: `You reached level ${lv}!`, amount: 500 + lv * 250 });
+  return rewardFlow({ title: 'LEVEL UP!', icon: '⭐', sub: `You reached level ${lv}!`, amount: levelReward(lv) });
 }
 
 /* ---------------- free coins / out of coins ---------------- */
@@ -1014,6 +1023,16 @@ function openSettings() {
     <div class="set-row">📳 Vibration <button class="toggle ${S.vibe ? 'on' : ''}" data-k="vibe"></button></div>
     <div class="set-row">⚡ Turbo drop <button class="toggle ${S.turbo ? 'on' : ''}" data-k="turbo"></button></div>
     ${inGame ? '<button class="btn orange" data-a="home" style="width:100%;margin:6px 0 4px">🏠 BACK TO LOBBY</button>' : ''}
+    <div class="dbg"><div class="dt">ECONOMY (PROTOTYPE)</div>
+      <div class="eco">
+        <div><span>Session bet</span><b>${fmt(G.stats.bet)}</b></div>
+        <div><span>Session won</span><b>${fmt(G.stats.win)}</b></div>
+        <div><span>Session RTP</span><b>${G.stats.bet ? (G.stats.win / G.stats.bet * 100).toFixed(1) + '%' : '–'}</b></div>
+        <div><span>Balls</span><b>${fmt(G.stats.balls)}</b></div>
+      </div>
+      <div class="dt" style="margin-top:8px">TARGET RTP (coins paid back per 100 bet)</div>
+      <div class="seg rtpseg">${[.9, .94, .97, 1].map(v => `<button class="rows ${Math.abs(S.rtp - v) < .001 ? 'on' : ''}" data-rtp="${v}">${Math.round(v * 100)}%</button>`).join('')}</div>
+    </div>
     <div class="dbg"><div class="dt">PROTOTYPE TOOLS</div>
       <div class="dbg-grid">
         <button class="btn purple" data-a="welcome">Replay Welcome</button>
@@ -1027,6 +1046,11 @@ function openSettings() {
     const k = t.dataset.k; S[k] = !S[k]; t.classList.toggle('on', S[k]); save(); sfx.click();
     if (k === 'turbo') updateTurbo();
     if (k === 'music') { if (S.music) { ac(); Music.start(); } else Music.stop(); }
+  });
+  m.qa('[data-rtp]').forEach(b => b.onclick = () => {
+    S.rtp = +b.dataset.rtp; save(); sfx.click();
+    m.qa('[data-rtp]').forEach(x => x.classList.toggle('on', x === b));
+    toast(`🎯 Target RTP ${Math.round(S.rtp * 100)}%`);
   });
   const act = (a, fn) => { const b = m.q(`[data-a=${a}]`); if (b) b.onclick = () => { sfx.click(); fn(); }; };
   act('home', () => { m.close(); goLobby(); });
@@ -1093,6 +1117,7 @@ const G = {
   W: 0, H: 0, sx: 0, sy: 0, cx: 0, top: 0, bucketY: 0, bucketH: 0, pegR: 0, ballR: 0,
   time: 0, chest: -1, streak: 0, souls: 0, pearls: 0, meter: 0, eruption: 0,
   auto: { on: false, left: 0, next: 0 },
+  stats: { bet: 0, win: 0, base: 0, balls: 0, onTarget: 0 },
 };
 window.G = G; // handy for debugging
 
@@ -1192,6 +1217,37 @@ function rollChest() {
 const PH = { vx: 2.0, vy: 3.5, damp: .8, g: 66 };
 const ghostOn = p => ((Math.floor(G.time / 1.6) + p.group) % 2) === 0;
 
+/* ---------- economy: outcome is decided first, the ball is steered there ---------- */
+// TARGET RTP = coins paid back per 100 coins bet, features included. This is the main "coin burn" knob.
+// FEATURE_FACTOR = how much each world's features add on top of the bucket table (measured by simulation),
+// so the bucket odds are tilted down per world to land every world on the same target.
+const FEATURE_FACTOR = { // measured by simulation (rows 9 and 12, thousands of balls each); accurate to about ±5–8%
+  candy:   { easy: 1.19, medium: 1.14, hard: 1.12 }, neon:    { easy: 1.41, medium: 1.38, hard: 1.42 },
+  pirate:  { easy: 1.27, medium: 1.27, hard: 1.19 }, volcano: { easy: 1.35, medium: 1.35, hard: 1.39 },
+  ice:     { easy: 1.07, medium: 1.14, hard: 1.22 }, galaxy:  { easy: 1.02, medium: 1.02, hard: 1.02 },
+  jungle:  { easy: 1.17, medium: 1.16, hard: 1.29 }, egypt:   { easy: 1.69, medium: 1.27, hard: 1.43 },
+  haunted: { easy: 1.25, medium: 1.32, hard: 1.29 }, ocean:   { easy: 1.03, medium: 1.03, hard: 1.03 },
+};
+const binom = n => { const r = [1]; for (let k = 1; k <= n; k++) r.push(r[k - 1] * (n - k + 1) / k); const t = 2 ** n; return r.map(v => v / t); };
+const wCache = {};
+// bucket odds: binomial, with the outer buckets shrunk by a^distance until the table pays back `target`
+function bucketWeights(rows, risk, target) {
+  const key = rows + risk + target.toFixed(4); if (wCache[key]) return wCache[key];
+  const m = MULTS[rows][risk], b = binom(rows), c = rows / 2;
+  const make = a => { const w = b.map((p, k) => p * a ** Math.abs(k - c)); const t = w.reduce((x, y) => x + y, 0); return w.map(x => x / t); };
+  const rtp = w => w.reduce((x, p, k) => x + p * m[k], 0);
+  let lo = .02, hi = 3;
+  for (let i = 0; i < 50; i++) { const mid = (lo + hi) / 2; if (rtp(make(mid)) > target) hi = mid; else lo = mid; }
+  return (wCache[key] = make((lo + hi) / 2));
+}
+function pickTarget() {
+  const ff = (FEATURE_FACTOR[G.theme.id] || {})[G.risk] || 1;
+  const w = bucketWeights(G.rows, G.risk, S.rtp / ff);
+  let r = Math.random();
+  for (let k = 0; k < w.length; k++) { r -= w[k]; if (r <= 0) return k; }
+  return w.length - 1;
+}
+
 /* ---------- drop ---------- */
 function drop() {
   if (!G.theme) return false;
@@ -1199,8 +1255,9 @@ function drop() {
   if (S.coins < bet) { notEnough(); return false; }
   if (G.balls.length >= 45) return true; // board full: skip this tick
   addCoins(-bet);
-  gainXP(Math.max(1, Math.round(Math.sqrt(bet) / 2)));
-  const b = newBall({ bet, x: G.cx + rand(-.22, .22) * G.sx, y: G.top - G.sy * .9 });
+  gainXP(bet / 10);
+  const b = newBall({ bet, target: pickTarget(), x: G.cx + rand(-.22, .22) * G.sx, y: G.top - G.sy * .9 });
+  G.stats.bet += bet;
   const id = G.theme.id;
   if (id === 'candy' && Math.random() < .1) b.gold = true;
   if (id === 'volcano') {
@@ -1224,6 +1281,7 @@ function notEnough() {
 /* ---------- physics ---------- */
 function physics(dt) {
   const id = G.theme.id, sx = G.sx;
+  if (G.pearlAt && G.time >= G.pearlAt) { G.pearlAt = 0; if (id === 'ocean') pickPegs(1).forEach(q => q.type = 'pearl'); }
   const g = sx * PH.g * (id === 'galaxy' ? .45 : 1);
   for (let bi = G.balls.length - 1; bi >= 0; bi--) {
     const b = G.balls[bi];
@@ -1244,15 +1302,23 @@ function physics(dt) {
         // controlled bounce: each peg is a left/right decision, which keeps the classic bell-curve odds
         const ice = id === 'ice', lava = p.type === 'lava';
         if (ny < -.35 && b.lastPeg !== p) {
-          const dir = Math.random() < .5 ? -1 : 1;
-          b.vx = dir * sx * PH.vx * rand(.85, 1.15) * (ice ? .6 : 1) * (lava ? 1.35 : 1);
-          b.vy = -sx * PH.vy * rand(.75, 1.1) * (ice ? .6 : 1) * (lava ? 1.6 : 1);
+          // steer: right-probability = rights still needed / pegs left, so the path looks random but ends in b.target
+          const left = G.rows - p.row, cp = (p.x - G.cx) / G.sx;
+          const pr = b.target == null ? .5 : clamp((b.target - G.rows / 2 - cp + left / 2) / left, 0, 1);
+          const dir = Math.random() < pr ? 1 : -1;
+          b.vx = dir * sx * PH.vx * rand(.85, 1.15) * (ice ? .9 : 1) * (lava ? 1.35 : 1);
+          b.vy = -sx * PH.vy * rand(.75, 1.1) * (ice ? .75 : 1) * (lava ? 1.6 : 1);
         } else { // side / repeat contact: plain damped reflection
           b.vx -= 1.3 * vn * nx; b.vy -= 1.3 * vn * ny;
         }
         b.lastPeg = p;
         hitPeg(b, p, -vn);
       }
+    }
+    // last 3 rows: a soft pull toward the chosen bucket (keeps paths natural, makes the result reliable)
+    if (b.target != null) {
+      const rowf = (b.y - G.top) / G.sy, start = G.rows - 3;
+      if (rowf > start) { const tx = G.cx + (b.target - G.rows / 2) * sx; b.vx += (tx - b.x) * 16 * dt * Math.min(2, rowf - start); }
     }
     // wormholes
     if (G.portals.length === 2 && b.cd <= 0) {
@@ -1282,20 +1348,20 @@ function hitPeg(b, p, force) {
     case 'vine':
       if (!b.split && G.balls.length < 45) {
         b.split = true;
-        G.balls.push(newBall({ x: b.x, y: b.y, vx: -b.vx - G.sx * 1.5, vy: b.vy, bet: b.bet, free: true, split: false }));
+        G.balls.push(newBall({ x: b.x, y: b.y, vx: -b.vx - G.sx * 1.5, vy: b.vy, bet: b.bet / 2, mini: true, r: G.ballR * .75, target: pickTarget(), free: true, split: true }));
         addText(p.x, p.y - 12, 'SPLIT!', '#c4ff6b', 14); sfx.pop();
       } break;
-    case 'scarab': if (first && b.mult < 9) { b.mult = Math.min(9, b.mult * p.val); addText(p.x, p.y - 12, 'x' + p.val, '#ffd23f', 15); sfx.pop(); } break;
+    case 'scarab': if (first && b.mult < 3) { b.mult = Math.min(3, b.mult * p.val); addText(p.x, p.y - 12, 'x' + p.val, '#ffd23f', 15); sfx.pop(); } break;
     case 'ghost':
       if (first) {
         G.souls++; addText(p.x, p.y - 10, '+1 👻', '#d9ffe0', 11);
-        if (G.souls >= 10) { G.souls = 0; bonus(b.bet * 5, 'SOUL BONUS!', '💀'); }
+        if (G.souls >= 20) { G.souls = 0; bonus(b.bet * 3, 'SOUL BONUS!', '💀'); }
         updateMeter();
       } break;
     case 'bubble': if (first) { b.vy = -G.sx * 9.5; b.vx *= .3; addText(p.x, p.y - 12, 'BUBBLE!', '#c9f6ff', 12); sfx.pop(); } break;
     case 'pearl':
       p.type = 'n'; G.pearls++; addText(p.x, p.y - 12, '🦪 +1', '#ffffff', 13); sfx.coin();
-      setTimeout(() => { if (G.theme && G.theme.id === 'ocean') pickPegs(1).forEach(q => q.type = 'pearl'); }, 1200);
+      G.pearlAt = G.time + 1.2; // a new pearl appears elsewhere shortly
       if (G.pearls >= 5) { G.pearls = 0; bonus(b.bet * 10, 'PEARL BONUS!', '🦪'); }
       updateMeter(); break;
   }
@@ -1312,6 +1378,7 @@ function land(b, bi) {
   let win = Math.round(b.bet * m);
   if (G.theme.id === 'ice' && base < 1 && Math.random() < .4) { win = Math.max(win, b.bet); m = Math.max(m, 1); tags.push('SHIELD!'); }
   addCoins(win);
+  G.stats.win += win; G.stats.balls++; if (!b.free) G.stats.base += b.bet * base; if (b.target === k) G.stats.onTarget++;
   if (win > 0) bumpPill();
   G.bucketAnim[k] = 1;
   const bx = G.cx + (k - N / 2) * G.sx;
@@ -1323,12 +1390,12 @@ function land(b, bi) {
   if (k === G.chest) { rollChest(); }
   else if (G.theme.id === 'pirate') rollChest();
   if (G.theme.id === 'candy') {
-    if (m >= 1) { if (++G.streak >= 3) { G.streak = 0; bonus(b.bet * 2, 'SUGAR STREAK!', '🍬'); } } else G.streak = 0;
+    if (m >= 1) { if (++G.streak >= 4) { G.streak = 0; bonus(b.bet * 2, 'SUGAR STREAK!', '🍬'); } } else G.streak = 0;
     updateMeter();
   }
 }
 function bonus(amount, title, icon) {
-  addCoins(amount); bumpPill();
+  addCoins(amount); bumpPill(); G.stats.win += amount;
   banner(title, fmt(amount), icon); sfx.bonus(); vibe(60);
 }
 function addText(x, y, txt, col, size = 14) { G.texts.push({ x, y, txt, col, size, life: 1 }); }
@@ -1353,7 +1420,7 @@ function updateMeter() {
   const bar = (n, of) => `<span class="bar"><i style="width:${n / of * 100}%"></i></span>`;
   let h = '';
   switch (t.id) {
-    case 'candy': h = `<span>STREAK</span>${pips(G.streak, 3)}`; break;
+    case 'candy': h = `<span>STREAK</span>${pips(G.streak, 4)}`; break;
     case 'neon': h = `<span class="chip">💡 Glow peg +0.2x</span>`; break;
     case 'pirate': h = `<span class="chip">💰 Treasure pays x3</span>`; break;
     case 'volcano': h = G.eruption > 0 ? `<span class="chip hot">🔥 x2 · ${G.eruption} LEFT</span>` : `<span>🌋</span>${bar(G.meter, 10)}<span>${G.meter}/10</span>`; break;
@@ -1361,7 +1428,7 @@ function updateMeter() {
     case 'galaxy': h = `<span class="chip">🌀 Wormholes on</span>`; break;
     case 'jungle': h = `<span class="chip">🌿 Vines split balls</span>`; break;
     case 'egypt': h = `<span class="chip">🪲 Scarabs x2 / x3</span>`; break;
-    case 'haunted': h = `<span>💀</span>${bar(G.souls, 10)}<span>${G.souls}/10</span>`; break;
+    case 'haunted': h = `<span>💀</span>${bar(G.souls, 20)}<span>${G.souls}/20</span>`; break;
     case 'ocean': h = `<span>🦪</span>${pips(G.pearls, 5)}`; break;
   }
   $('#meter').innerHTML = h;
