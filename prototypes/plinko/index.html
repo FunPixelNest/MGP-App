@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
+  --banner:calc(60px + env(safe-area-inset-bottom));
   --gold:#ffd23f;--gold-d:#c26d00;
   --green1:#6cf27a;--green2:#22b534;--green-d:#127a22;
   --blue1:#5ab4ff;--blue2:#2a6fe0;--blue-d:#17489c;
@@ -93,7 +94,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   background:linear-gradient(var(--green1),var(--green2));box-shadow:0 2px 0 var(--green-d)}
 
 /* ---------- screens ---------- */
-.screen{position:absolute;inset:0;padding-top:calc(66px + env(safe-area-inset-top));display:flex;flex-direction:column;
+.screen{position:absolute;inset:0 0 var(--banner) 0;padding-top:calc(66px + env(safe-area-inset-top));display:flex;flex-direction:column;
   opacity:0;pointer-events:none;transform:scale(1.05);transition:opacity .35s,transform .35s}
 .screen.active{opacity:1;pointer-events:auto;transform:none}
 
@@ -179,8 +180,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .seg button.on.hard{background:linear-gradient(var(--red1),var(--red2));box-shadow:0 3px 0 var(--red-d)}
 .seg button.on.rows{background:linear-gradient(var(--purple1),var(--purple2));box-shadow:0 3px 0 var(--purple-d)}
 .seg.locked{opacity:.55}
+.seg button{position:relative}
+.seg button.lockd{color:rgba(255,255,255,.35)}
+.seg .lk{position:absolute;top:-8px;right:-4px;font-size:14px;font-style:normal;filter:drop-shadow(0 1px 0 #000)}
+#bannerAd{position:absolute;left:0;right:0;bottom:0;height:var(--banner);z-index:70;display:flex;justify-content:center;padding-top:5px;
+  background:#0a0418;border-top:2px solid rgba(255,255,255,.12)}
+#bannerAd .slot{width:320px;max-width:calc(100% - 16px);height:50px;display:grid;place-items:center;border:2px dashed rgba(255,255,255,.28);border-radius:6px;
+  font-family:'Lilita One';font-size:13px;letter-spacing:1px;color:rgba(255,255,255,.45)}
 
-.footer{display:grid;grid-template-columns:1.45fr 1fr .78fr;gap:8px;padding:6px 10px calc(14px + env(safe-area-inset-bottom));align-items:stretch}
+.footer{display:grid;grid-template-columns:1.45fr 1fr .78fr;gap:8px;padding:6px 10px 10px;align-items:stretch}
 .betbox{background:rgba(10,3,30,.6);border:2px solid rgba(255,255,255,.18);border-radius:18px;padding:5px 6px 6px;box-shadow:inset 0 3px 6px rgba(0,0,0,.4)}
 .betbox .lab{font-family:'Lilita One';font-size:10px;opacity:.7;text-align:center;letter-spacing:1px}
 .betrow{display:flex;align-items:center;gap:4px}
@@ -199,24 +207,34 @@ button{font:inherit;color:inherit;cursor:pointer}
 .auto-btn.running{background:linear-gradient(var(--red1),var(--red2));box-shadow:0 6px 0 var(--red-d),inset 0 3px 0 rgba(255,255,255,.45)}
 .turbo-btn{border:none;border-radius:12px;padding:5px 0;font-family:'Lilita One';font-size:12px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.15);color:rgba(255,255,255,.6)}
 .turbo-btn.on{background:linear-gradient(#ffe27a,#ffb000);color:#5a2600;border-color:#fff6;box-shadow:0 0 12px #ffb000}
-.auto-pop{position:absolute;right:10px;bottom:calc(118px + env(safe-area-inset-bottom));z-index:25;background:linear-gradient(var(--panel1),var(--panel2));border:3px solid #ffcf4d;border-radius:18px;padding:10px;box-shadow:0 8px 0 var(--panel-d),0 20px 40px #000a;animation:pop .3s cubic-bezier(.2,1.6,.4,1)}
+.auto-pop{position:absolute;right:10px;bottom:112px;z-index:25;background:linear-gradient(var(--panel1),var(--panel2));border:3px solid #ffcf4d;border-radius:18px;padding:10px;box-shadow:0 8px 0 var(--panel-d),0 20px 40px #000a;animation:pop .3s cubic-bezier(.2,1.6,.4,1)}
 .auto-pop .ttl{font-family:'Lilita One';font-size:14px;text-align:center;margin-bottom:6px}
 .auto-pop .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .auto-pop .opts .btn{font-size:16px;padding:8px 10px;border-radius:12px}
 
 /* ---------- modal ---------- */
-#modalLayer{position:absolute;inset:0;z-index:60;pointer-events:none}
-.modal-bg{position:absolute;inset:0;display:grid;place-items:center;pointer-events:auto;background:rgba(8,2,24,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fadeIn .2s}
+#modalLayer{position:absolute;inset:0 0 var(--banner) 0;z-index:60;pointer-events:none}
+/* the backdrop scrolls if a popup is taller than the screen, so nothing gets cut off */
+.modal-bg{position:absolute;inset:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;padding:calc(46px + env(safe-area-inset-top)) 16px 24px;pointer-events:auto;scrollbar-width:none;background:rgba(8,2,24,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fadeIn .2s}
 .modal-bg.out{animation:fadeOut .25s forwards;pointer-events:none}
 @keyframes fadeIn{from{opacity:0}}@keyframes fadeOut{to{opacity:0}}
-.modal{position:relative;width:min(88%,370px);max-height:86%;padding:40px 16px 22px;text-align:center;border-radius:28px;
+.modal{position:relative;flex:none;margin:auto;width:100%;max-width:370px;padding:40px 16px 22px;text-align:center;border-radius:28px;
   background:linear-gradient(var(--panel1),var(--panel2));border:4px solid #ffcf4d;
   box-shadow:0 0 0 4px #7a4a00,0 10px 0 4px var(--panel-d),0 30px 60px rgba(0,0,0,.7),inset 0 3px 0 rgba(255,255,255,.25);
   animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 .modal-bg.out .modal{animation:popOut .25s forwards}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 @keyframes popOut{to{transform:scale(.6);opacity:0}}
-.mbody{max-height:calc(86vh - 80px);overflow:auto;scrollbar-width:none}
+.mbody{position:relative}
+.x-btn.hide{display:none}
+.cd-btns{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px}
+.cd-btns .btn{min-width:230px}
+.x2tag{display:inline-block;margin-left:4px;padding:0 7px;border-radius:9px;font-size:.8em;background:linear-gradient(var(--green1),var(--green2));border:2px solid #fff;box-shadow:0 2px 0 var(--green-d)}
+.bumpbig{animation:pop .5s cubic-bezier(.2,1.8,.4,1)}
+.won-line{font-family:'Lilita One';font-size:26px;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35);margin-top:-6px}
+.amount.small{font-size:38px;margin:2px 0 14px}
+.lock-hero{font-size:72px;line-height:1.1;filter:drop-shadow(0 6px 4px rgba(0,0,0,.4));animation:wiggle 1.8s infinite}
+.lock-name{font-family:'Lilita One';font-size:30px;color:#ffe14d;text-shadow:0 3px 0 #c45a00}
 .ribbon{position:absolute;top:-26px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:8px 30px;font-family:'Lilita One';font-size:25px;
   background:linear-gradient(var(--pink1),var(--pink2));border:3px solid #ffd0e3;border-radius:16px;box-shadow:0 5px 0 var(--pink-d),0 8px 14px rgba(0,0,0,.4);text-shadow:0 2px 0 rgba(0,0,0,.3);z-index:2}
 .x-btn{position:absolute;top:-16px;right:-14px;width:44px;height:44px;border-radius:50%;z-index:3;border:3px solid #fff;font-family:'Lilita One';font-size:20px;color:#fff;display:grid;place-items:center;padding:0;
@@ -256,7 +274,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .day.today .dv{color:#5a2600}
 
 /* wheel */
-.wheel-wrap{position:relative;width:270px;height:270px;margin:6px auto 22px}
+.wheel-wrap{position:relative;width:min(270px,68vw);aspect-ratio:1;margin:8px auto 22px}
 .wheel-wrap .rim{position:absolute;inset:-12px;border-radius:50%;background:linear-gradient(#ffe27a,#c97a00);box-shadow:0 6px 0 #6b3a00,0 0 30px rgba(255,200,60,.5)}
 .wheel-wrap .bulb{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:#fff6c4;box-shadow:0 0 8px #fff;animation:bulb .8s steps(1) infinite}
 .wheel-wrap .bulb.alt{animation-delay:.4s}
@@ -303,6 +321,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ad .done{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.6);font-family:'Lilita One';font-size:34px;color:#6cf27a;animation:fadeIn .2s}
 .ad .done span{animation:pop .4s cubic-bezier(.2,1.8,.4,1);text-shadow:0 3px 0 #0a5a14}
 
+/* compact popups on short screens */
+@media (max-height:740px){
+  .modal{padding:34px 14px 18px}
+  .reward-icon{font-size:70px}.rays{top:75px}
+  .amount{font-size:38px;margin:4px 0 14px}.amount.small{font-size:32px}
+  .btn.big{font-size:21px;padding:11px 22px}
+  .cd-btns{gap:11px}
+  .tv,.feat-hero,.lock-hero{font-size:58px}
+  .wheel-wrap{width:min(220px,60vw);margin-bottom:18px}
+  .daily-grid{gap:5px;margin-bottom:12px}.day .di{font-size:21px}.day.big .di{font-size:26px}
+  .feat-list{gap:7px;margin:8px 0 12px}.feat{padding:6px 8px}.feat .fi{width:38px;height:38px;font-size:24px}.feat .fd{font-size:12.5px}
+  .modal p{margin:6px 4px 10px;font-size:15px}
+}
 /* fly / toast / confetti */
 .fly{position:absolute;z-index:95;pointer-events:none;left:0;top:0}
 #toast{position:absolute;left:50%;top:calc(78px + env(safe-area-inset-top));z-index:96;transform:translate(-50%,-20px);opacity:0;transition:.25s;pointer-events:none;
@@ -377,18 +408,18 @@ button{font:inherit;color:inherit;cursor:pointer}
       <div class="ctl" style="flex:1.25">
         <label>RISK</label>
         <div class="seg" id="riskSeg">
-          <button class="easy" data-v="easy">EASY</button>
-          <button class="medium on" data-v="medium">MEDIUM</button>
+          <button class="easy on" data-v="easy">EASY</button>
+          <button class="medium" data-v="medium">MEDIUM</button>
           <button class="hard" data-v="hard">HARD</button>
         </div>
       </div>
       <div class="ctl">
         <label>ROWS</label>
         <div class="seg" id="rowSeg">
-          <button class="rows" data-v="9">9</button>
+          <button class="rows on" data-v="9">9</button>
           <button class="rows" data-v="10">10</button>
           <button class="rows" data-v="11">11</button>
-          <button class="rows on" data-v="12">12</button>
+          <button class="rows" data-v="12">12</button>
         </div>
       </div>
     </div>
@@ -412,6 +443,8 @@ button{font:inherit;color:inherit;cursor:pointer}
     </div>
   </section>
 
+  <!-- reserved space for the real banner ad (320x50) -->
+  <div id="bannerAd"><div class="slot">BANNER AD · 320 × 50</div></div>
   <div id="modalLayer"></div>
   <div id="toast"></div>
 </div>
@@ -436,9 +469,13 @@ const dayDiff = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------------- persistent state ---------------- */
-const DEF = { coins: 0, level: 1, xp: 0, welcomeDone: false, daily: { idx: 0, last: null }, spinLast: null, sound: true, vibe: true, turbo: false, betIdx: 3, rows: 12, risk: 'medium' };
+const DEF = { coins: 0, level: 1, xp: 0, welcomeDone: false, daily: { idx: 0, last: null }, spinLast: null, sound: true, music: true, vibe: true, turbo: false, betIdx: 3, rows: 9, risk: 'easy', unlocked: {} };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('plinkoParty') || '{}')); } catch (e) { S = { ...DEF }; }
+// Medium/Hard risk and 10/11/12 rows start locked; a rewarded video unlocks them for good
+const isLocked = (kind, v) => kind === 'risk' ? v !== 'easy' && !S.unlocked['risk_' + v] : +v > 9 && !S.unlocked['rows_' + v];
+if (isLocked('rows', S.rows)) S.rows = 9;
+if (isLocked('risk', S.risk)) S.risk = 'easy';
 const save = () => { try { localStorage.setItem('plinkoParty', JSON.stringify(S)); } catch (e) {} };
 
 /* ---------------- audio (tiny synth) ---------------- */
@@ -469,6 +506,117 @@ const sfx = {
   bonus: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, .14, 'square', .03, 1, i * .07)),
 };
 const vibe = ms => { if (S.vibe && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} };
+
+/* ---------------- background music: procedural, one track for the lobby + one per world ---------------- */
+const SCALES = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], dorian: [0, 2, 3, 5, 7, 9, 10], phrygian: [0, 1, 3, 5, 7, 8, 10],
+  lydian: [0, 2, 4, 6, 7, 9, 11], hijaz: [0, 1, 4, 5, 7, 8, 10], harm: [0, 2, 3, 5, 7, 8, 11], pentaM: [0, 2, 4, 7, 9], pentam: [0, 3, 5, 7, 10] };
+// steps = 16th notes per bar (12 = 3/4 feel). kick/snare/hat are 1-bar drum patterns.
+const TRACKS = {
+  lobby:   { name: 'Party Lobby',     bpm: 116, root: 60, scale: 'major',    prog: [0, 5, 3, 4], lead: 'square',   bass: 'triangle', pad: 'triangle', steps: 16, dens: .55, kick: 'x...x...x...x...', snare: '....x.......x...', hat: '..x...x...x...x.', echo: .15, seed: 1 },
+  candy:   { name: 'Sugar Pop',       bpm: 132, root: 65, scale: 'major',    prog: [0, 3, 4, 3], lead: 'triangle', bass: 'square',   pad: 'sine',     steps: 16, dens: .6,  kick: 'x.....x.x.......', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', echo: .1,  seed: 2, bell: true },
+  neon:    { name: 'Synthwave Night', bpm: 120, root: 57, scale: 'minor',    prog: [0, 5, 2, 6], lead: 'sawtooth', bass: 'sawtooth', pad: 'sawtooth', steps: 16, dens: .45, kick: 'x...x...x...x...', snare: '....x.......x...', hat: '..x...x...x...x.', echo: .3,  seed: 3, cutoff: 1800 },
+  pirate:  { name: 'Sea Shanty',      bpm: 150, root: 62, scale: 'dorian',   prog: [0, 6, 0, 4], lead: 'square',   bass: 'triangle', pad: 'triangle', steps: 12, dens: .6,  kick: 'x.....x.....',     snare: '...x.....x..',     hat: '..x..x..x..x',     echo: .05, seed: 4 },
+  volcano: { name: 'Lava Rock',       bpm: 144, root: 52, scale: 'phrygian', prog: [0, 1, 0, 6], lead: 'sawtooth', bass: 'sawtooth', pad: 'square',   steps: 16, dens: .5,  kick: 'x..x..x.x..x..x.', snare: '....x.......x..x', hat: 'xxxxxxxxxxxxxxxx', echo: .1,  seed: 5, cutoff: 2200 },
+  ice:     { name: 'Frost Bells',     bpm: 84,  root: 67, scale: 'lydian',   prog: [0, 1, 5, 4], lead: 'sine',     bass: 'sine',     pad: 'sine',     steps: 16, dens: .3,  kick: 'x.......x.......', snare: '................', hat: '....x.......x...', echo: .45, seed: 6, bell: true },
+  galaxy:  { name: 'Deep Space',      bpm: 76,  root: 57, scale: 'minor',    prog: [0, 5, 3, 6], lead: 'sine',     bass: 'triangle', pad: 'sawtooth', steps: 16, dens: .25, kick: 'x...........x...', snare: '........x.......', hat: '..x...x...x...x.', echo: .55, seed: 7, cutoff: 900 },
+  jungle:  { name: 'Jungle Drums',    bpm: 112, root: 60, scale: 'pentam',   prog: [0, 2, 3, 1], lead: 'triangle', bass: 'triangle', pad: 'triangle', steps: 16, dens: .65, kick: 'x..x..x...x..x..', snare: '..x...x.x...x..x', hat: 'x.xx.xx.x.xx.xx.', echo: .1,  seed: 8, short: true, bongo: true },
+  egypt:   { name: 'Desert Sands',    bpm: 100, root: 62, scale: 'hijaz',    prog: [0, 1, 0, 3], lead: 'square',   bass: 'triangle', pad: 'triangle', steps: 16, dens: .5,  kick: 'x..x....x..x....', snare: '....x.......x.x.', hat: '..x...x...x...x.', echo: .2,  seed: 9, bongo: true },
+  haunted: { name: 'Spooky Waltz',    bpm: 96,  root: 57, scale: 'harm',     prog: [0, 3, 4, 0], lead: 'triangle', bass: 'sine',     pad: 'square',   steps: 12, dens: .4,  kick: 'x...........',     snare: '....x...x...',     hat: '..x...x...x.',     echo: .35, seed: 10, cutoff: 1400 },
+  ocean:   { name: 'Ocean Breeze',    bpm: 92,  root: 62, scale: 'pentaM',   prog: [0, 3, 1, 4], lead: 'sine',     bass: 'triangle', pad: 'sine',     steps: 16, dens: .35, kick: 'x.......x.......', snare: '....x.......x...', hat: '..x...x...x...x.', echo: .4,  seed: 11, bell: true },
+};
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+// writes an 8-bar loop (4 bars + a repeat with a new ending), always the same for a given track
+function compose(t) {
+  const rnd = mulberry32(t.seed * 7919 + 13), sc = SCALES[t.scale], L = sc.length;
+  const midi = d => t.root + sc[((d % L) + L) % L] + 12 * Math.floor(d / L);
+  let cur = L;
+  const bar = ch => {
+    const out = [];
+    for (let s = 0; s < t.steps; s++) {
+      const strong = s % 4 === 0;
+      if (rnd() >= (strong ? Math.min(.95, t.dens + .3) : t.dens * .55)) continue;
+      if (strong && rnd() < .65) {
+        let tg = [ch, ch + 2, ch + 4][Math.floor(rnd() * 3)] + L;
+        while (tg < cur - 3) tg += L; while (tg > cur + 3) tg -= L; cur = tg;
+      } else cur += Math.floor(rnd() * 5) - 2;
+      cur = clamp(cur, L - 2, 2 * L + 2);
+      out.push({ s, m: midi(cur), len: strong ? 2 : 1 });
+    }
+    return out;
+  };
+  const bars = t.prog.map(ch => ({ ch, mel: bar(ch) }));
+  t.prog.forEach((ch, i) => bars.push({ ch, mel: i === t.prog.length - 1 ? bar(ch) : bars[i].mel }));
+  return { bars, midi };
+}
+const MUSIC_VOL = .5;
+const Music = {
+  want: 'lobby', cur: null, out: null, bus: null, step: 0, nextT: 0, timer: null, noise: null, ducked: false,
+  set(id) { this.want = id; if (AC && S.music) this.start(); },
+  start() {
+    const a = AC; if (!a || !S.music) return;
+    if (this.cur === this.want && this.out) return;
+    this.fadeOutCurrent();
+    const t = TRACKS[this.want] || TRACKS.lobby; this.cur = this.want; this.t = t;
+    this.c = t._c || (t._c = compose(t));
+    if (!this.noise) { const n = a.createBuffer(1, a.sampleRate * .5, a.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.noise = n; }
+    const out = a.createGain(); out.gain.setValueAtTime(0, a.currentTime); out.gain.linearRampToValueAtTime(this.ducked ? 0 : MUSIC_VOL, a.currentTime + .8); out.connect(a.destination);
+    const bus = a.createGain(); bus.connect(out);
+    if (t.echo) { const dl = a.createDelay(1), fb = a.createGain(), wet = a.createGain(); dl.delayTime.value = 60 / t.bpm * .75; fb.gain.value = Math.min(.55, t.echo); wet.gain.value = t.echo; bus.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(out); }
+    this.out = out; this.bus = bus; this.step = 0; this.nextT = a.currentTime + .15;
+    if (!this.timer) this.timer = setInterval(() => this.tick(), 25);
+  },
+  fadeOutCurrent() {
+    if (!this.out) return; const o = this.out, a = AC;
+    o.gain.cancelScheduledValues(a.currentTime); o.gain.setValueAtTime(o.gain.value, a.currentTime); o.gain.linearRampToValueAtTime(0, a.currentTime + .5);
+    setTimeout(() => o.disconnect(), 1500); this.out = this.bus = this.cur = null;
+  },
+  stop() { this.fadeOutCurrent(); clearInterval(this.timer); this.timer = null; },
+  duck(on) {
+    this.ducked = on; if (!this.out || !AC) return;
+    const g = this.out.gain; g.cancelScheduledValues(AC.currentTime); g.setValueAtTime(g.value, AC.currentTime); g.linearRampToValueAtTime(on ? 0 : MUSIC_VOL, AC.currentTime + .4);
+  },
+  tick() {
+    const a = AC; if (!a || !this.bus) return; const sd = 60 / this.t.bpm / 4;
+    if (this.nextT < a.currentTime - .5) this.nextT = a.currentTime + .05; // tab was asleep
+    while (this.nextT < a.currentTime + .15) { this.play(this.step, this.nextT, sd); this.nextT += sd; this.step++; }
+  },
+  play(step, time, sd) {
+    const t = this.t, c = this.c, s = step % t.steps, B = c.bars[Math.floor(step / t.steps) % c.bars.length];
+    if (t.kick[s] === 'x') this.kick(time);
+    if (t.snare[s] === 'x') this.snare(time, t.bongo);
+    if (t.hat[s] === 'x') this.hat(time);
+    const half = t.steps / 2;
+    if (s % half === 0) this.voice(t.bass, mtof(c.midi(B.ch) - 24), time, sd * half * .9, .13, .01, 700);
+    if (s === 0) [0, 2, 4].forEach(k => this.voice(t.pad, mtof(c.midi(B.ch + k) - 12), time, sd * t.steps, .022, .25, t.cutoff || 1500));
+    for (const n of B.mel) if (n.s === s) {
+      const f = mtof(n.m), vol = (t.lead === 'sawtooth' || t.lead === 'square') ? .04 : .075;
+      this.voice(t.lead, f, time, sd * n.len * (t.short ? .6 : 1.4), vol, .005, t.cutoff || 4000);
+      if (t.bell) this.voice('sine', f * 2, time, sd * 3, .025, .002);
+    }
+  },
+  voice(type, f, time, dur, vol, att = .005, cutoff = 0) {
+    const a = AC, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, time); g.gain.linearRampToValueAtTime(vol, time + att); g.gain.exponentialRampToValueAtTime(.0001, time + Math.max(dur, att + .02));
+    let node = o; if (cutoff) { const fl = a.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = cutoff; o.connect(fl); node = fl; }
+    node.connect(g); g.connect(this.bus); o.start(time); o.stop(time + dur + .05);
+  },
+  kick(time) {
+    const a = AC, o = a.createOscillator(), g = a.createGain();
+    o.frequency.setValueAtTime(140, time); o.frequency.exponentialRampToValueAtTime(40, time + .12);
+    g.gain.setValueAtTime(.32, time); g.gain.exponentialRampToValueAtTime(.0001, time + .18);
+    o.connect(g); g.connect(this.bus); o.start(time); o.stop(time + .2);
+  },
+  noiseHit(time, type, freq, vol, dur) {
+    const a = AC, n = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    n.buffer = this.noise; f.type = type; f.frequency.value = freq;
+    g.gain.setValueAtTime(vol, time); g.gain.exponentialRampToValueAtTime(.0001, time + dur);
+    n.connect(f); f.connect(g); g.connect(this.bus); n.start(time); n.stop(time + dur + .02);
+  },
+  snare(time, bongo) { if (bongo) this.voice('sine', 280 + Math.random() * 140, time, .12, .12, .002); else this.noiseHit(time, 'highpass', 1500, .11, .12); },
+  hat(time) { this.noiseHit(time, 'highpass', 7000, .03, .035); },
+};
 
 /* ---------------- data ---------------- */
 const BETS = [10, 20, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
@@ -613,7 +761,7 @@ function flyCoins(fromEl, amount) {
 let flowChain = Promise.resolve();
 const enqueue = fn => (flowChain = flowChain.then(fn).catch(e => console.error(e)));
 
-function openModal({ title = '', body = '', cls = '', closable = true, closeDelay = 0, onClose = null }) {
+function openModal({ title = '', body = '', cls = '', closable = true, closeDelay = 0, closeHidden = false, onClose = null }) {
   const bg = document.createElement('div'); bg.className = 'modal-bg';
   bg.innerHTML = `<div class="modal ${cls}">${title ? `<div class="ribbon">${title}</div>` : ''}${closable ? '<button class="x-btn">✕</button>' : ''}<div class="mbody">${body}</div></div>`;
   $('#modalLayer').appendChild(bg);
@@ -621,21 +769,26 @@ function openModal({ title = '', body = '', cls = '', closable = true, closeDela
   let closed = false;
   const api = {
     el: bg, q: s => bg.querySelector(s), qa: s => bg.querySelectorAll(s),
-    close(silent) { if (closed) return; closed = true; bg.classList.add('out'); setTimeout(() => bg.remove(), 260); if (!silent && onClose) onClose(); },
-  };
-  const x = bg.querySelector('.x-btn');
-  if (x) {
-    x.onclick = () => { sfx.click(); api.close(); };
-    if (closeDelay > 0) {
-      // close button appears only after a delay (ad-offer pattern)
-      let t = closeDelay; x.classList.add('wait'); x.style.setProperty('--d', closeDelay + 's');
+    onClose,
+    close(silent) { if (closed) return; closed = true; bg.classList.add('out'); setTimeout(() => bg.remove(), 260); if (!silent && api.onClose) api.onClose(); },
+    hideClose() { if (x) x.classList.add('hide'); },
+    // close button appears only after a delay (ad-offer pattern)
+    startCloseDelay(sec) {
+      if (!x) return;
+      let t = sec; x.classList.remove('hide', 'ready'); x.classList.add('wait'); x.style.setProperty('--d', sec + 's');
       x.innerHTML = `<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="21"/></svg><span>${t}</span>`;
       const iv = setInterval(() => {
         t--; if (closed) return clearInterval(iv);
         if (t <= 0) { clearInterval(iv); x.classList.remove('wait'); x.classList.add('ready'); x.innerHTML = '✕'; }
         else x.querySelector('span').textContent = t;
       }, 1000);
-    }
+    },
+  };
+  const x = bg.querySelector('.x-btn');
+  if (x) {
+    x.onclick = () => { sfx.click(); api.close(); };
+    if (closeHidden) x.classList.add('hide');
+    else if (closeDelay > 0) api.startCloseDelay(closeDelay);
   }
   return api;
 }
@@ -654,6 +807,7 @@ function playAd() {
       <div class="adbody"><div class="aico">${ad.i}</div><h2>${ad.t}</h2><div class="fake">${ad.s}</div><div class="btn orange">PLAY FREE</div><div class="fake" style="opacity:.6">(simulated video ad)</div></div>
       <div class="adprog"><i></i></div>`;
     app.appendChild(el);
+    Music.duck(true);
     let t = 5;
     const iv = setInterval(() => {
       t--; el.querySelector('.adtimer b').textContent = Math.max(t, 0);
@@ -661,54 +815,54 @@ function playAd() {
         clearInterval(iv);
         el.insertAdjacentHTML('beforeend', '<div class="done"><span>✔ REWARD EARNED!</span></div>');
         sfx.bonus();
-        setTimeout(() => { el.style.transition = 'opacity .25s'; el.style.opacity = 0; setTimeout(() => { el.remove(); res(); }, 250); }, 900);
+        setTimeout(() => { el.style.transition = 'opacity .25s'; el.style.opacity = 0; setTimeout(() => { el.remove(); Music.duck(false); res(); }, 250); }, 900);
       }
     }, 1000);
   });
 }
 
 /* ---------------- shared reward flows ---------------- */
-// 1) reward popup with COLLECT → 2) coins fly to wallet → 3) "watch video to double" offer with delayed close
-function rewardFlow({ title, amount, icon = '🎁', sub = '' }) {
+// Everything happens in ONE popup:
+// COLLECT → coins fly to the wallet → COLLECT greys out and WATCH VIDEO x2 lights up right there → close X unlocks after 3 s.
+function collectDoubleHTML(label = 'COLLECT') {
+  return `<div class="cd-btns">
+    <button class="btn big pulse" data-a="collect">${label}</button>
+    <button class="btn blue big" data-a="watch" disabled>▶ WATCH VIDEO <span class="x2tag">x2</span></button>
+  </div>`;
+}
+function wireCollectDouble(m, amount, { onCollect, amountEl } = {}) {
   return new Promise(res => {
-    const m = openModal({ title, closable: false, cls: 'reward', body: `
-      <div class="rays"></div>
-      <div class="reward-icon">${icon}</div>
-      ${sub ? `<div class="reward-sub">${sub}</div>` : ''}
-      <div class="amount"><i class="coin lg"></i>${fmt(amount)}</div>
-      <button class="btn big pulse" data-a="collect">COLLECT</button>` });
-    confetti(30);
-    m.q('[data-a=collect]').onclick = async e => {
-      sfx.click(); const b = e.currentTarget; b.disabled = true;
-      const pos = relRect(b);
-      m.close(true);
-      await collectThenDouble(pos, amount);
-      res();
+    m.onClose = () => res();
+    const cBtn = m.q('[data-a=collect]'), wBtn = m.q('[data-a=watch]');
+    cBtn.onclick = () => {
+      sfx.click(); cBtn.disabled = true; cBtn.classList.remove('pulse'); cBtn.textContent = '✔ COLLECTED';
+      if (onCollect) onCollect();
+      flyCoins(cBtn, amount);
+      wBtn.disabled = false; wBtn.classList.add('pulse');
+      m.startCloseDelay(3);
     };
-  });
-}
-async function collectThenDouble(fromPos, amount) {
-  await flyCoins(fromPos, amount);
-  await sleep(200);
-  await doubleOffer(amount);
-}
-function doubleOffer(amount) {
-  return new Promise(res => {
-    const m = openModal({ title: 'DOUBLE IT!', closeDelay: 3, cls: 'double', onClose: () => res(false), body: `
-      <div class="tv">📺<span class="x2">x2</span></div>
-      <p>Watch a short video and get <b style="color:#ffe14d">+${fmt(amount)}</b> extra coins!</p>
-      <div class="dbl-amt"><span class="old">${fmt(amount)}</span><span>➜</span><i class="coin"></i><span class="new">${fmt(amount * 2)}</span></div>
-      <button class="btn blue big pulse" data-a="watch">▶ WATCH VIDEO</button>
-      <div class="note">Close button unlocks in a few seconds</div>` });
-    m.q('[data-a=watch]').onclick = async () => {
-      sfx.click(); m.close(true);
+    wBtn.onclick = async () => {
+      sfx.click(); wBtn.disabled = true; wBtn.classList.remove('pulse'); m.hideClose();
       await playAd();
+      if (amountEl) { amountEl.innerHTML = `<i class="coin lg"></i>${fmt(amount * 2)}`; amountEl.classList.add('bumpbig'); }
+      wBtn.textContent = '✔ DOUBLED!';
       confetti(50);
-      await flyCoins({ x: app.clientWidth / 2, y: app.clientHeight / 2 }, amount);
+      await flyCoins(wBtn, amount);
       toast('🎉 Reward doubled!');
-      res(true);
+      await sleep(500);
+      m.close(true); res();
     };
   });
+}
+function rewardFlow({ title, amount, icon = '🎁', sub = '' }) {
+  const m = openModal({ title, closeHidden: true, cls: 'reward', body: `
+    <div class="rays"></div>
+    <div class="reward-icon">${icon}</div>
+    ${sub ? `<div class="reward-sub">${sub}</div>` : ''}
+    <div class="amount" data-amt><i class="coin lg"></i>${fmt(amount)}</div>
+    ${collectDoubleHTML()}` });
+  confetti(30);
+  return wireCollectDouble(m, amount, { amountEl: m.q('[data-amt]') });
 }
 
 /* ---------------- welcome bonus ---------------- */
@@ -733,26 +887,20 @@ function openDaily() {
       if (i < idx) c += ' claimed'; else if (i === idx && available) c += ' today';
       return `<div class="${c}"><div class="dn">DAY ${i + 1}</div><div class="di">${DAILY_ICONS[i]}</div><div class="dv">${fmt(v)}</div></div>`;
     }).join('');
-    const m = openModal({ title: 'DAILY BONUS', onClose: () => res(), body: `
+    const m = openModal({ title: 'DAILY BONUS', closeHidden: available, onClose: () => res(), body: `
       <p style="margin-top:0">Log in every day for bigger rewards!</p>
       <div class="daily-grid">${days}</div>
-      ${available ? `<button class="btn big pulse" data-a="collect">COLLECT ${fmt(DAILY[idx])}</button>`
+      ${available ? collectDoubleHTML('COLLECT ' + fmt(DAILY[idx]))
                   : `<button class="btn big" disabled>COME BACK IN <span data-cd></span></button>`}
       <div class="note">Miss a day and the streak starts over.</div>` });
     const cd = m.q('[data-cd]');
     if (cd) { const up = () => cd.textContent = untilMidnight(); up(); const iv = setInterval(() => { if (!document.body.contains(cd)) return clearInterval(iv); up(); }, 1000); }
-    const btn = m.q('[data-a=collect]');
-    if (btn) btn.onclick = async () => {
-      sfx.click(); btn.disabled = true;
-      const amt = DAILY[idx];
-      S.daily = { idx: (idx + 1) % 7, last: todayStr() }; save(); updateLobby();
-      const tile = m.q('.day.today'); tile.classList.remove('today'); tile.classList.add('claimed');
-      const pos = relRect(btn);
-      await sleep(350);
-      m.close(true);
-      await collectThenDouble(pos, amt);
-      res();
-    };
+    if (available) wireCollectDouble(m, DAILY[idx], {
+      onCollect: () => {
+        S.daily = { idx: (idx + 1) % 7, last: todayStr() }; save(); updateLobby();
+        const tile = m.q('.day.today'); tile.classList.remove('today'); tile.classList.add('claimed');
+      },
+    }).then(res);
   });
 }
 function untilMidnight() {
@@ -789,23 +937,24 @@ function openSpin() {
   return new Promise(res => {
     const free = S.spinLast !== todayStr();
     const bulbs = Array.from({ length: 16 }, (_, i) => {
-      const a = i / 16 * Math.PI * 2, r = 135 + 6;
-      return `<i class="bulb ${i % 2 ? 'alt' : ''}" style="left:${135 + Math.cos(a) * r}px;top:${135 + Math.sin(a) * r}px"></i>`;
+      const a = i / 16 * Math.PI * 2;
+      return `<i class="bulb ${i % 2 ? 'alt' : ''}" style="left:${50 + Math.cos(a) * 52.2}%;top:${50 + Math.sin(a) * 52.2}%"></i>`;
     }).join('');
     const m = openModal({ title: 'LUCKY WHEEL', onClose: () => res(), body: `
       <div class="wheel-wrap"><div class="rim"></div>${bulbs}<canvas id="wheelCv" width="560" height="560"></canvas><div class="pointer"></div><div class="hub">⭐</div></div>
-      <button class="btn big ${free ? 'pulse' : 'blue'}" data-a="spin">${free ? 'SPIN FREE!' : '▶ WATCH TO SPIN'}</button>
-      <div class="note">${free ? 'You get 1 free spin every day' : 'Free spin used. Watch a video for an extra spin!'}</div>` });
+      <div data-area>
+        <button class="btn big ${free ? 'pulse' : 'blue'}" data-a="spin">${free ? 'SPIN FREE!' : '▶ WATCH TO SPIN'}</button>
+        <div class="note">${free ? 'You get 1 free spin every day' : 'Free spin used. Watch a video for an extra spin!'}</div>
+      </div>` });
     const cv = m.q('#wheelCv');
     drawWheel(cv);
     cv.style.transition = 'none'; cv.style.transform = `rotate(${wheelRot % 360}deg)`; wheelRot = wheelRot % 360;
     const btn = m.q('[data-a=spin]');
     btn.onclick = async () => {
-      sfx.click(); btn.disabled = true;
-      const x = m.q('.x-btn'); x.style.visibility = 'hidden';
+      sfx.click(); btn.disabled = true; btn.classList.remove('pulse');
+      m.hideClose();
       if (S.spinLast === todayStr()) { await playAd(); } // paid spin via video
       S.spinLast = todayStr(); save(); updateLobby();
-      // weighted pick
       const tot = WHEEL.reduce((s, p) => s + p.w, 0); let r = Math.random() * tot, idx = 0;
       for (; idx < WHEEL.length; idx++) { r -= WHEEL[idx].w; if (r <= 0) break; }
       idx = Math.min(idx, WHEEL.length - 1);
@@ -814,7 +963,6 @@ function openSpin() {
       const target = wheelRot + 360 * 6 + ((360 - centre - (wheelRot % 360)) % 360 + 360) % 360 + jitter;
       cv.style.transition = ''; void cv.offsetWidth;
       cv.style.transform = `rotate(${target}deg)`; wheelRot = target;
-      // ticking sound while spinning
       let lastSeg = -1;
       const tickIv = setInterval(() => {
         const st = getComputedStyle(cv).transform; if (!st || st === 'none') return;
@@ -825,10 +973,13 @@ function openSpin() {
       await sleep(5000);
       clearInterval(tickIv);
       const prize = WHEEL[idx];
-      sfx.big(); vibe(60);
-      m.close(true);
-      await rewardFlow({ title: prize.jp ? 'JACKPOT!' : 'YOU WON!', icon: prize.jp ? '💎' : '🎡', sub: 'Lucky wheel prize', amount: prize.v });
-      res();
+      sfx.big(); vibe(60); confetti(40);
+      // result + collect / watch x2 in the SAME popup
+      m.q('[data-area]').innerHTML = `
+        <div class="won-line">${prize.jp ? '💎 JACKPOT! 💎' : 'YOU WON!'}</div>
+        <div class="amount small" data-amt><i class="coin lg"></i>${fmt(prize.v)}</div>
+        ${collectDoubleHTML()}`;
+      wireCollectDouble(m, prize.v, { amountEl: m.q('[data-amt]') }).then(res);
     };
   });
 }
@@ -858,6 +1009,7 @@ function freeCoinsOffer(title = 'FREE COINS', amount = 1000, text = 'Watch a sho
 function openSettings() {
   const inGame = cur === 'game';
   const m = openModal({ title: 'SETTINGS', body: `
+    <div class="set-row">🎵 Music <button class="toggle ${S.music ? 'on' : ''}" data-k="music"></button></div>
     <div class="set-row">🔊 Sound <button class="toggle ${S.sound ? 'on' : ''}" data-k="sound"></button></div>
     <div class="set-row">📳 Vibration <button class="toggle ${S.vibe ? 'on' : ''}" data-k="vibe"></button></div>
     <div class="set-row">⚡ Turbo drop <button class="toggle ${S.turbo ? 'on' : ''}" data-k="turbo"></button></div>
@@ -868,11 +1020,13 @@ function openSettings() {
         <button class="btn purple" data-a="daily">Next Day (Daily)</button>
         <button class="btn purple" data-a="spin">Reset Free Spin</button>
         <button class="btn purple" data-a="lvl">+ Level Up</button>
+        <button class="btn purple" data-a="relock" style="grid-column:span 2">🔒 Re-lock Risk &amp; Rows</button>
         <button class="btn red" data-a="reset" style="grid-column:span 2">Reset All Progress</button>
       </div></div>` });
   m.qa('.toggle').forEach(t => t.onclick = () => {
     const k = t.dataset.k; S[k] = !S[k]; t.classList.toggle('on', S[k]); save(); sfx.click();
     if (k === 'turbo') updateTurbo();
+    if (k === 'music') { if (S.music) { ac(); Music.start(); } else Music.stop(); }
   });
   const act = (a, fn) => { const b = m.q(`[data-a=${a}]`); if (b) b.onclick = () => { sfx.click(); fn(); }; };
   act('home', () => { m.close(); goLobby(); });
@@ -880,6 +1034,11 @@ function openSettings() {
   act('daily', () => { if (S.daily.last) S.daily.last = todayStr(-1); save(); updateLobby(); m.close(); toast('📅 Daily bonus is ready again'); });
   act('spin', () => { S.spinLast = null; save(); updateLobby(); m.close(); toast('🎡 Free spin is ready'); });
   act('lvl', () => { m.close(); gainXP(xpNeed(S.level) - S.xp); });
+  act('relock', () => {
+    S.unlocked = {}; save();
+    if (!G.balls.length) { G.rows = 9; G.risk = 'easy'; if (G.theme) buildBoard(); }
+    syncControls(); m.close(); toast('🔒 Medium, Hard and 10–12 rows locked again');
+  });
   act('reset', () => { localStorage.removeItem('plinkoParty'); location.reload(); });
 }
 
@@ -917,6 +1076,7 @@ function updateLobby() {
 let cur = 'lobby';
 function show(id) {
   cur = id;
+  Music.set(id === 'game' && G.theme ? G.theme.id : 'lobby');
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
   $('#btnHome').style.display = id === 'game' ? '' : 'none';
   $('#btnProfile').style.display = id === 'game' ? 'none' : '';
@@ -1343,20 +1503,53 @@ function loop(now) {
 function syncControls() {
   $('#betText').textContent = fmt(BETS[G.betIdx]);
   $('#dropCost').textContent = fmt(BETS[G.betIdx]);
-  document.querySelectorAll('#riskSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === G.risk));
-  document.querySelectorAll('#rowSeg button').forEach(b => b.classList.toggle('on', +b.dataset.v === G.rows));
+  document.querySelectorAll('#riskSeg button').forEach(b => {
+    const lk = isLocked('risk', b.dataset.v);
+    b.classList.toggle('on', b.dataset.v === G.risk); b.classList.toggle('lockd', lk);
+    b.innerHTML = b.dataset.v.toUpperCase() + (lk ? '<i class="lk">🔒</i>' : '');
+  });
+  document.querySelectorAll('#rowSeg button').forEach(b => {
+    const lk = isLocked('rows', b.dataset.v);
+    b.classList.toggle('on', +b.dataset.v === G.rows); b.classList.toggle('lockd', lk);
+    b.innerHTML = b.dataset.v + (lk ? '<i class="lk">🔒</i>' : '');
+  });
   S.betIdx = G.betIdx; S.rows = G.rows; S.risk = G.risk; save();
 }
 function setBet(i) { G.betIdx = clamp(i, 0, BETS.length - 1); sfx.click(); syncControls(); }
 function popBuckets() { G.bucketAnim = G.bucketAnim.map((_, k) => 1 - Math.abs(k - G.rows / 2) * .05); }
+function unlockPopup(kind, v) {
+  const label = kind === 'risk' ? v.toUpperCase() + ' RISK' : v + ' ROWS';
+  const top = kind === 'risk' ? Math.max(...MULTS[G.rows][v]) : Math.max(...MULTS[v].hard);
+  const desc = kind === 'risk'
+    ? { medium: 'Balanced risk with bigger edge buckets', hard: 'Tiny middle, GIANT edges' }[v] + ` (up to <b style="color:#ffe14d">${top}x</b> on ${G.rows} rows).`
+    : `More pegs, more bounces and multipliers up to <b style="color:#ffe14d">${top}x</b>.`;
+  const m = openModal({ title: 'LOCKED', body: `
+    <div class="lock-hero">🔒</div>
+    <div class="lock-name">${label}</div>
+    <p>${desc}</p>
+    <button class="btn blue big pulse" data-a="watch">▶ WATCH TO UNLOCK</button>
+    <div class="note">Watch one short video to unlock it forever.</div>` });
+  m.q('[data-a=watch]').onclick = async () => {
+    sfx.click(); m.close(true);
+    await playAd();
+    S.unlocked[kind + '_' + v] = true; save();
+    confetti(40); sfx.bonus(); toast(`🔓 ${label} unlocked!`);
+    if (!G.balls.length) { if (kind === 'risk') G.risk = v; else { G.rows = +v; buildBoard(); } popBuckets(); }
+    syncControls();
+  };
+}
 $('#riskSeg').onclick = e => {
-  const v = e.target.dataset.v; if (!v || v === G.risk) return;
+  const btn = e.target.closest('button'); if (!btn) return;
+  const v = btn.dataset.v; if (v === G.risk) return;
+  if (isLocked('risk', v)) { sfx.click(); return unlockPopup('risk', v); }
   if (G.balls.length) return toast('Wait for the balls to land!');
   G.risk = v; sfx.click(); syncControls(); popBuckets();
   toast({ easy: '🟢 EASY – steady small wins', medium: '🟠 MEDIUM – balanced', hard: '🔴 HARD – huge edges, tiny middle' }[v]);
 };
 $('#rowSeg').onclick = e => {
-  const v = +e.target.dataset.v; if (!v || v === G.rows) return;
+  const btn = e.target.closest('button'); if (!btn) return;
+  const v = +btn.dataset.v; if (v === G.rows) return;
+  if (isLocked('rows', v)) { sfx.click(); return unlockPopup('rows', v); }
   if (G.balls.length) return toast('Wait for the balls to land!');
   G.rows = v; sfx.click(); syncControls(); buildBoard(); popBuckets();
 };
@@ -1406,7 +1599,8 @@ $('#btnProfile').onclick = () => { sfx.click(); toast(`😎 Player · Level ${S.
 $('#tileDaily').onclick = () => { sfx.click(); openDaily(); };
 $('#tileSpin').onclick = () => { sfx.click(); openSpin(); };
 window.addEventListener('resize', () => { if (G.theme) resizeBoard(); });
-document.addEventListener('pointerdown', () => ac(), { once: true });
+document.addEventListener('pointerdown', () => { ac(); Music.start(); });
+document.addEventListener('visibilitychange', () => { if (AC) document.hidden ? AC.suspend() : AC.resume(); });
 
 /* ---------- boot ---------- */
 buildLobby(); updateLobby(); updateHUD(); updateTurbo(); syncControls();
