@@ -651,10 +651,10 @@ const WORLD_BETS = {
   candy: [10, 1000, 50], neon: [20, 2500, 100], pirate: [50, 5000, 250], volcano: [100, 10000, 500], ice: [100, 25000, 500],
   galaxy: [250, 50000, 1000], jungle: [250, 100000, 1000], egypt: [500, 250000, 2500], haunted: [1000, 500000, 5000], ocean: [2500, 1000000, 10000],
 };
-// max bet unlocked by player level
-const LEVEL_CAPS = [[1, 2500], [5, 10000], [10, 50000], [15, 250000], [20, 1000000]];
-const levelCap = lv => LEVEL_CAPS.filter(c => lv >= c[0]).pop()[1];
-const nextCap = lv => LEVEL_CAPS.find(c => c[0] > lv);
+// max bet goes up one bet step on EVERY level: Lv1 2.5K, Lv2 5K, Lv3 10K, Lv4 25K ... Lv9 1M
+const CAP_START = 7; // BETS[7] = 2,500 at level 1
+const levelCap = lv => BETS[Math.min(BETS.length - 1, CAP_START + Math.max(0, lv - 1))];
+const nextCap = lv => levelCap(lv + 1) > levelCap(lv) ? [lv + 1, levelCap(lv + 1)] : null;
 const SMART_PCT = .01; // smart bet = 1% of balance
 const MULTS = {
   9:  { easy: [5.6, 2, 1.6, 1, .7, .7, 1, 1.6, 2, 5.6], medium: [18, 4, 1.7, .9, .5, .5, .9, 1.7, 4, 18], hard: [43, 7, 2, .6, .2, .2, .6, 2, 7, 43] },

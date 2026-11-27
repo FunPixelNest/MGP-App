@@ -35,14 +35,14 @@ All three parts have to be tuned. With RTP fixed at 94% but the bet stuck at 100
 |---|---|---|
 | 2.1 | **Smart bet.** Entering a world sets the bet to the highest step at or below 1% of the balance (`SMART_PCT`), inside the world's range. The **★ 1%** chip resets it, and a ★ shows when the bet is at the recommended value. | Burn speed scales with the balance automatically. |
 | 2.2 | **Min/max bet per world** (`WORLD_BETS`): Candy 10–1K, Neon 20–2.5K, Pirate 50–5K, Volcano 100–10K, Ice 100–25K, Cosmic 250–50K, Jungle 250–100K, Egypt 500–250K, Haunted 1K–500K, Ocean 2.5K–1M. Shown on the lobby cards and in the world popup. A player below the minimum is offered free coins. | Can't sit at 100 forever. |
-| 2.3 | **Max bet by level** (`LEVEL_CAPS`): 2.5K, then 10K at level 5, 50K at 10, 250K at 15, 1M at 20. Tapping + at the cap shows "🔒 unlocks at level X", and the level-up popup announces a raised cap. | A reason to level up and bet higher. |
+| 2.3 | **Max bet by level, raised on every level-up** (`levelCap`): one bet step per level: Lv1 2.5K, Lv2 5K, Lv3 10K, Lv4 25K, Lv5 50K, Lv6 100K, Lv7 250K, Lv8 500K, Lv9 1M. Tapping + at the cap shows "🔒 Bets up to X unlock at level N", and every level-up popup announces the new max bet. | Bigger bets unlock quickly, so the burn speeds up as the player progresses. |
 | 2.4 | **Feature bet** (3rd value in `WORLD_BETS`, about 5× the world minimum). Below it, the special pegs, chest and wormholes are dimmed and inactive, and the bar shows "🔒 Feature at bet X"; tapping it raises the bet. The bucket odds use the world's feature factor only for balls that have the feature, so RTP stays at the target either way. | Players raise the bet by choice. |
 | 2.5 | **DROP ×5 / ×10** buttons under DROP, showing the total cost. | More balls per minute. |
 | 2.6 | **Bet-up nudge:** after a 5x+ win or 3 wins in a row, a "🔥 Hot streak! Try 500?" bubble shows for 5 s. It only appears if the balance is at least 50× the next bet, at most once every 25 s. | Turns wins back into higher bets. |
 
 At smart bet 1% and RTP 94%, each ball costs on average 0.06% of the balance. The balance halves after about 1,150 balls, which is about 7 minutes of auto-drop or 20–30 minutes of manual play. That lines up well with daily bonus and video timings. 1% of the balance is the setting to tune.
 
-## 4. Phase 3: coin sinks (spending outside of betting)
+## 4. Phase 3: coin sinks (not planned for now)
 
 | Sink | Example | Notes |
 |---|---|---|
@@ -67,5 +67,4 @@ Coins in vs coins out per daily active user · average bet ÷ balance · balance
 
 1. ✅ Phase 1: payout control.
 2. ✅ Phase 2: smart bet, world bet ranges, level caps, feature bet, multi-drop, bet-up nudge.
-3. Phase 3 sinks, starting with boosters and the jackpot.
 4. Faucet scaling (section 5): daily / spin / level rewards sized to the level's typical bet.
